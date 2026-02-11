@@ -1,13 +1,14 @@
 # Moodle Docker Compose Development Stack
 
-A Docker Compose setup for Moodle 4.4 development environment with MySQL 8.0, pre-installed plugins, and easy plugin management.
+A Docker Compose setup for Moodle 4.5 development environment with MySQL 8.0, pre-installed plugins, and easy plugin management.
 
 ## Features
 
-- **Moodle 4.4** with Apache web server
+- **Moodle 4.5** (built from official download)
+- **PHP 8.2 + Apache** web server
 - **MySQL 8.0** database
 - **No Docker volumes** - all data stored on host filesystem via path mappings
-- **14 pre-installed plugins** ready to use
+- **13 pre-installed plugins** ready to use
 - **Easy plugin installation** - add plugins without rebuilding the image
 - **Development-friendly** - error reporting enabled, hot-reload support
 
@@ -38,6 +39,7 @@ A Docker Compose setup for Moodle 4.4 development environment with MySQL 8.0, pr
 5. **Access Moodle**
    - Open your browser at: http://localhost:8080
    - Complete the Moodle installation wizard (if first time)
+   - **Data directory**: Use `/var/moodledata` (or `/var/www/moodledata` — both point to the same mounted volume)
    - Login with admin credentials from `.env` file
 
 ## Pre-installed Plugins
@@ -50,8 +52,8 @@ The following plugins are pre-installed:
 
 ### Blocks
 - `block_course_status` - Course status block
-- `block_qrcode` - QR code block
-- `block_user_cohorts` - User cohorts block
+- `block_qrcode` - QR code block (v4.5-r1 for Moodle 4.5)
+- `block_user_cohorts` - User cohorts block (install manually; no public repo found)
 
 ### Editor Plugins
 - `atto_teamsmeeting` - Teams meeting integration for Atto editor
@@ -228,11 +230,16 @@ docker-compose up -d
 
 ### Port already in use
 
-If port 8080 or 3306 is already in use, change them in `.env`:
+If port 8080 or 3306 is already in use (e.g. another MySQL instance), change them in `.env`:
 ```bash
 MOODLE_PORT=8081
 MYSQL_PORT=3307
 ```
+Then run `docker compose down` and `docker compose up -d` again.
+
+### Data directory not writable ("parent folder not writable")
+
+If the installer reports that the data folder cannot be created: use `/var/moodledata` as the data directory path. A symlink from `/var/www/moodledata` to `/var/moodledata` is created automatically, and `/var/www` is made writable at container start.
 
 ### Permission issues
 
@@ -258,6 +265,7 @@ chmod -R 777 moodledata/
 ### Reset everything
 
 To start fresh:
+
 ```bash
 docker-compose down -v
 rm -rf moodle/ moodledata/ mysql-data/
@@ -281,6 +289,7 @@ docker-compose up -d --build
 - Do NOT use this configuration in production
 
 For production deployment:
+
 - Use strong passwords
 - Disable error reporting
 - Use Docker secrets or environment variable management
@@ -295,6 +304,7 @@ This Docker setup is provided as-is. Moodle and plugins have their own licenses.
 ## Support
 
 For issues with:
+
 - **Moodle**: https://moodle.org/support
 - **Docker setup**: Check container logs and this README
 - **Plugins**: Contact plugin maintainers
