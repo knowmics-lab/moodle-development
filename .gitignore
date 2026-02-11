@@ -1,0 +1,26 @@
+# Moodle data directories
+moodledata/
+moodle/
+mysql-data/
+
+# Environment files with sensitive data
+.env
+
+# Docker-related
+*.log
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.bak
+*.cache
