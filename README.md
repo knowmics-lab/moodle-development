@@ -23,23 +23,30 @@ A Docker Compose setup for Moodle 4.5 development environment with MySQL 8.0, pr
 1. **Clone or navigate to this directory**
 
 2. **Copy environment file**
+
    ```bash
    cp .env.example .env
    ```
 
-3. **Edit `.env` file** (optional)
-   - Change passwords and other settings as needed
-   - Default admin credentials: `admin` / `admin`
+3. **Build and start the stack**
 
-4. **Build and start the stack**
    ```bash
-   docker-compose up -d --build
+   docker compose up -d --build
    ```
+
+4. **Wait for containers to boot**: the first time it might take several minutes for the containers to boot. Check `docker compose logs moodle` for details.
+   When the container is started you will se the message: `Moodle container started...Starting Apache...`.
 
 5. **Access Moodle**
    - Open your browser at: http://localhost:8080
-   - Complete the Moodle installation wizard (if first time)
-   - **Data directory**: Use `/var/moodledata` (or `/var/www/moodledata` — both point to the same mounted volume)
+
+6. **Complete the Moodle installation wizard (if first time)**:
+   - The first three steps steps (Choose a language, Confirm paths, Choose database driver) can be left with the default values
+   - In the Database settings step, use the following values:
+      - **Database host**: mysql
+      - **Database user**: moodle
+      - **Database password**: moodle
+   - Finally, follow the instructions to complete the setup
    - Login with admin credentials from `.env` file
 
 ## Pre-installed Plugins
@@ -47,28 +54,35 @@ A Docker Compose setup for Moodle 4.5 development environment with MySQL 8.0, pr
 The following plugins are pre-installed:
 
 ### Activity Modules
+
 - `mod_choicegroup` - Choice group activity
 - `mod_reservation` - Reservation activity
 
 ### Blocks
+
 - `block_course_status` - Course status block
 - `block_qrcode` - QR code block (v4.5-r1 for Moodle 4.5)
 - `block_user_cohorts` - User cohorts block (install manually; no public repo found)
 
 ### Editor Plugins
+
 - `atto_teamsmeeting` - Teams meeting integration for Atto editor
 
 ### Availability Conditions
+
 - `availability_ipaddress` - IP address availability condition
 
 ### Reports
+
 - `report_allbackups` - All backups report
 
 ### Themes
+
 - `theme_academi` - Academi theme
 - `theme_boost_o365teams` - Boost O365 Teams theme
 
 ### Local Plugins
+
 - `local_cohort_profile` - Cohort profile
 - `local_o365` - Office 365 integration
 - `local_office365` - Office 365 local plugin
@@ -79,15 +93,16 @@ The following plugins are pre-installed:
 ### Method 1: Using the plugins directory (Recommended)
 
 1. **Download or clone the plugin**
+
    ```bash
    # Example: Clone a plugin repository
    cd plugins
    git clone https://github.com/username/moodle-plugin_name.git plugin_name
    ```
 
-2. **Place plugin in correct directory structure**
-   
+2. **Place plugin in correct directory structure**  
    The plugin should be placed in `plugins/` directory. The entrypoint script will automatically detect and install it based on the plugin type:
+
    - Activity modules: `plugins/mod_pluginname/`
    - Blocks: `plugins/block_pluginname/`
    - Local plugins: `plugins/local_pluginname/`
@@ -95,13 +110,15 @@ The following plugins are pre-installed:
    - etc.
 
 3. **Restart the Moodle container**
+
    ```bash
-   docker-compose restart moodle
+   docker compose restart moodle
    ```
 
 4. **Install via Moodle admin**
+
    - Go to Site administration → Plugins → Install plugins
-   - Or use CLI: `docker-compose exec moodle php admin/cli/upgrade.php --non-interactive`
+   - Or use CLI: `docker compose exec moodle php admin/cli/upgrade.php --non-interactive`
 
 ### Method 2: Direct installation in Moodle
 
@@ -116,27 +133,30 @@ The following plugins are pre-installed:
 ### Method 3: Manual installation
 
 1. **Copy plugin to appropriate directory**
+
    ```bash
    # Example for a block plugin
    cp -r plugin_directory moodle/blocks/pluginname
    ```
 
 2. **Set permissions**
+
    ```bash
-   docker-compose exec moodle chown -R www-data:www-data /var/www/html/blocks/pluginname
-   docker-compose exec moodle chmod -R 755 /var/www/html/blocks/pluginname
+   docker compose exec moodle chown -R www-data:www-data /var/www/html/blocks/pluginname
+   docker compose exec moodle chmod -R 755 /var/www/html/blocks/pluginname
    ```
 
 3. **Run Moodle upgrade**
+
    ```bash
-   docker-compose exec moodle php admin/cli/upgrade.php --non-interactive
+   docker compose exec moodle php admin/cli/upgrade.php --non-interactive
    ```
 
 ## Directory Structure
 
-```
+```text
 moodle/
-├── docker-compose.yml          # Docker Compose configuration
+├── docker compose.yml          # Docker Compose configuration
 ├── Dockerfile                  # Custom Moodle image
 ├── docker-entrypoint.sh        # Container entrypoint script
 ├── install-plugins.sh          # Plugin installation script
@@ -153,52 +173,59 @@ moodle/
 ## Common Commands
 
 ### Start services
+
 ```bash
-docker-compose up -d
+docker compose up -d
 ```
 
 ### Stop services
+
 ```bash
-docker-compose down
+docker compose down
 ```
 
 ### View logs
+
 ```bash
 # All services
-docker-compose logs -f
+docker compose logs -f
 
 # Moodle only
-docker-compose logs -f moodle
+docker compose logs -f moodle
 
 # MySQL only
-docker-compose logs -f mysql
+docker compose logs -f mysql
 ```
 
 ### Access Moodle container shell
+
 ```bash
-docker-compose exec moodle bash
+docker compose exec moodle bash
 ```
 
 ### Access MySQL
+
 ```bash
-docker-compose exec mysql mysql -u moodle -p moodle
+docker compose exec mysql mysql -u moodle -p moodle
 ```
 
 ### Run Moodle CLI commands
+
 ```bash
 # Upgrade database
-docker-compose exec moodle php admin/cli/upgrade.php --non-interactive
+docker compose exec moodle php admin/cli/upgrade.php --non-interactive
 
 # Purge caches
-docker-compose exec moodle php admin/cli/purge_caches.php
+docker compose exec moodle php admin/cli/purge_caches.php
 
 # Create admin user
-docker-compose exec moodle php admin/cli/create_admin_user.php
+docker compose exec moodle php admin/cli/create_admin_user.php
 ```
 
 ### Rebuild containers
+
 ```bash
-docker-compose up -d --build
+docker compose build --no-cache
 ```
 
 ## Configuration
@@ -222,8 +249,8 @@ Edit `.env` file to customize:
 If you need to update plugin repository URLs, edit `install-plugins.sh` and rebuild:
 
 ```bash
-docker-compose build --no-cache moodle
-docker-compose up -d
+docker compose build --no-cache moodle
+docker compose up -d
 ```
 
 ## Troubleshooting
@@ -231,10 +258,12 @@ docker-compose up -d
 ### Port already in use
 
 If port 8080 or 3306 is already in use (e.g. another MySQL instance), change them in `.env`:
+
 ```bash
 MOODLE_PORT=8081
 MYSQL_PORT=3307
 ```
+
 Then run `docker compose down` and `docker compose up -d` again.
 
 ### Data directory not writable ("parent folder not writable")
@@ -244,6 +273,7 @@ If the installer reports that the data folder cannot be created: use `/var/moodl
 ### Permission issues
 
 If you encounter permission issues with moodledata:
+
 ```bash
 sudo chown -R $(id -u):$(id -g) moodledata/
 chmod -R 777 moodledata/
@@ -253,13 +283,13 @@ chmod -R 777 moodledata/
 
 1. Check plugin compatibility with Moodle 4.4
 2. Verify plugin repository URLs in `install-plugins.sh`
-3. Check container logs: `docker-compose logs moodle`
+3. Check container logs: `docker compose logs moodle`
 4. Try installing plugin manually via Moodle admin interface
 
 ### Database connection errors
 
-1. Ensure MySQL container is healthy: `docker-compose ps`
-2. Check MySQL logs: `docker-compose logs mysql`
+1. Ensure MySQL container is healthy: `docker compose ps`
+2. Check MySQL logs: `docker compose logs mysql`
 3. Verify database credentials in `.env` match `config.php`
 
 ### Reset everything
@@ -267,9 +297,9 @@ chmod -R 777 moodledata/
 To start fresh:
 
 ```bash
-docker-compose down -v
+docker compose down -v
 rm -rf moodle/ moodledata/ mysql-data/
-docker-compose up -d --build
+docker compose up -d --build
 ```
 
 ## Development Tips
